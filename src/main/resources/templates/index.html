@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ветеринарная Клиника</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+        
+        .nav button {
+            padding: 12px 25px;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .nav button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav button.active {
+            background: #764ba2;
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 600px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="phone"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="phone"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button[type="submit"],
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        button[type="submit"]:hover,
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav {
+                flex-direction: column;
+            }
+            
+            .nav button {
+                width: 100%;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+        }
+        
+        .search-box button {
+            padding: 12px 25px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .patient-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .patient-card:hover {
+            background: #e8f0fe;
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .info-item {
+            font-size: 0.9em;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 Ветеринарная Клиника</h1>
+            <p>Управление пациентами, приемами и медицинскими карточками</p>
+        </header>
+        
+        <div class="nav">
+            <button onclick="showSection('dashboard')" class="tab-btn active">Главная</button>
+            <button onclick="showSection('patients')" class="tab-btn">Пациенты</button>
+            <button onclick="showSection('appointments')" class="tab-btn">Приемы</button>
+            <button onclick="showSection('medical-records')" class="tab-btn">Медицинские карточки</button>
+        </div>
+        
+        <div class="content">
+            <!-- Dashboard -->
+            <div id="dashboard" class="section active">
+                <h2>Добро пожаловать в клинику!</h2>
+                <p style="margin-top: 20px; font-size: 1.1em; line-height: 1.8;">
+                    Система управления ветеринарной клиникой предоставляет:
+                </p>
+                <ul style="margin-left: 20px; margin-top: 15px; font-size: 1.05em; line-height: 2;">
+                    <li>✅ <strong>Управление пациентами</strong> - добавление, редактирование и удаление записей о животных</li>
+                    <li>✅ <strong>Запись к врачу</strong> - планирование приемов с отслеживанием статуса</li>
+                    <li>✅ <strong>Медицинские карточки</strong> - ведение полной истории лечения каждого пациента</li>
+                </ul>
+                <div style="background: #e8f0fe; padding: 20px; border-radius: 8px; margin-top: 30px;">
+                    <h3 style="color: #667eea;">📊 Статистика</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div id="patient-count" style="font-size: 2em; font-weight: bold; color: #667eea;">0</div>
+                            <div style="color: #666;">Пациентов</div>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div id="appointment-count" style="font-size: 2em; font-weight: bold; color: #764ba2;">0</div>
+                            <div style="color: #666;">Приемов</div>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div id="record-count" style="font-size: 2em; font-weight: bold; color: #28a745;">0</div>
+                            <div style="color: #666;">Записей</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patients Section -->
+            <div id="patients" class="section">
+                <h2>Управление пациентами</h2>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Добавить нового пациента</h3>
+                    <form id="patientForm" style="margin-top: 15px;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patientName">Имя животного *</label>
+                                <input type="text" id="patientName" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientSpecies">Вид животного *</label>
+                                <select id="patientSpecies" name="species" required>
+                                    <option value="">Выберите вид</option>
+                                    <option value="Кот">Кот</option>
+                                    <option value="Собака">Собака</option>
+                                    <option value="Попугай">Попугай</option>
+                                    <option value="Кролик">Кролик</option>
+                                    <option value="Черепаха">Черепаха</option>
+                                    <option value="Хомяк">Хомяк</option>
+                                    <option value="Рыба">Рыба</option>
+                                    <option value="Другое">Другое</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patientBreed">Порода *</label>
+                                <input type="text" id="patientBreed" name="breed" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientAge">Возраст (лет) *</label>
+                                <input type="number" id="patientAge" name="age" min="0" max="100" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ownerName">ФИО владельца *</label>
+                                <input type="text" id="ownerName" name="ownerName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ownerPhone">Телефон владельца *</label>
+                                <input type="tel" id="ownerPhone" name="ownerPhone" placeholder="+7 (XXX) XXX-XX-XX" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ownerEmail">Email владельца *</label>
+                            <input type="email" id="ownerEmail" name="ownerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patientNotes">Примечания</label>
+                            <textarea id="patientNotes" name="notes"></textarea>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" onclick="addPatient(event)">Добавить пациента</button>
+                            <button type="reset" class="btn-secondary">Очистить</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <h3>Список пациентов</h3>
+                    <div class="search-box">
+                        <input type="text" id="patientSearchInput" placeholder="Поиск по имени, владельцу или виду...">
+                        <button onclick="searchPatients()" class="btn">Поиск</button>
+                    </div>
+                    <div id="patientsList"></div>
+                </div>
+            </div>
+            
+            <!-- Appointments Section -->
+            <div id="appointments" class="section">
+                <h2>Запись к врачу</h2>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Записать пациента на прием</h3>
+                    <form id="appointmentForm" style="margin-top: 15px;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appointmentPatient">Выберите пациента *</label>
+                                <select id="appointmentPatient" name="patientId" required>
+                                    <option value="">Загружается...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="appointmentVeterinarian">ФИО ветеринара *</label>
+                                <input type="text" id="appointmentVeterinarian" name="veterinarian" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appointmentDate">Дата приема *</label>
+                                <input type="date" id="appointmentDate" name="appointmentDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="appointmentTime">Время приема *</label>
+                                <input type="time" id="appointmentTime" name="appointmentTime" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointmentNotes">Примечания</label>
+                            <textarea id="appointmentNotes" name="notes"></textarea>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" onclick="addAppointment(event)">Записать на прием</button>
+                            <button type="reset" class="btn-secondary">Очистить</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <h3>Список приемов</h3>
+                    <div id="appointmentsList"></div>
+                </div>
+            </div>
+            
+            <!-- Medical Records Section -->
+            <div id="medical-records" class="section">
+                <h2>Медицинские карточки</h2>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Добавить новую запись</h3>
+                    <form id="medicalRecordForm" style="margin-top: 15px;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recordPatient">Выберите пациента *</label>
+                                <select id="recordPatient" name="patientId" required>
+                                    <option value="">Загружается...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="recordType">Тип записи *</label>
+                                <select id="recordType" name="recordType" required>
+                                    <option value="">Выберите тип</option>
+                                    <option value="CONSULTATION">Консультация</option>
+                                    <option value="PROCEDURE">Процедура</option>
+                                    <option value="VACCINATION">Вакцинация</option>
+                                    <option value="SURGERY">Операция</option>
+                                    <option value="DENTAL">Стоматология</option>
+                                    <option value="FOLLOW_UP">Повторный осмотр</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recordVeterinarian">ФИО ветеринара *</label>
+                                <input type="text" id="recordVeterinarian" name="veterinarian" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="recordDate">Дата записи *</label>
+                                <input type="date" id="recordDate" name="recordDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordDiagnosis">Диагноз</label>
+                            <textarea id="recordDiagnosis" name="diagnosis"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordTreatment">Назначенное лечение</label>
+                            <textarea id="recordTreatment" name="treatment"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordPrescription">Рецепт</label>
+                            <textarea id="recordPrescription" name="prescription"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="recordExamNotes">Заметки об осмотре</label>
+                            <textarea id="recordExamNotes" name="examNotes"></textarea>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" onclick="addMedicalRecord(event)">Добавить запись</button>
+                            <button type="reset" class="btn-secondary">Очистить</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <h3>Медицинские карточки</h3>
+                    <div id="medicalRecordsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data for the section
+            if (sectionId === 'patients') {
+                loadPatients();
+            } else if (sectionId === 'appointments') {
+                loadAppointmentsPage();
+            } else if (sectionId === 'medical-records') {
+                loadMedicalRecordsPage();
+            } else if (sectionId === 'dashboard') {
+                loadDashboardStats();
+            }
+        }
+        
+        // Patients
+        function addPatient(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('patientName').value,
+                species: document.getElementById('patientSpecies').value,
+                breed: document.getElementById('patientBreed').value,
+                age: parseInt(document.getElementById('patientAge').value),
+                ownerName: document.getElementById('ownerName').value,
+                ownerPhone: document.getElementById('ownerPhone').value,
+                ownerEmail: document.getElementById('ownerEmail').value,
+                notes: document.getElementById('patientNotes').value
+            };
+            
+            fetch(`${API_BASE}/patients`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Пациент успешно добавлен!');
+                    document.getElementById('patientForm').reset();
+                    loadPatients();
+                    loadAppointmentPatients();
+                    loadRecordPatients();
+                } else {
+                    alert('Ошибка при добавлении пациента');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function loadPatients() {
+            fetch(`${API_BASE}/patients`)
+                .then(response => response.json())
+                .then(data => {
+                    const patientsList = document.getElementById('patientsList');
+                    if (data.length === 0) {
+                        patientsList.innerHTML = '<div class="empty-state"><p>Нет пациентов. Добавьте первого пациента!</p></div>';
+                    } else {
+                        patientsList.innerHTML = data.map(patient => `
+                            <div class="patient-card">
+                                <h4>${patient.name} (${patient.species})</h4>
+                                <div class="patient-info">
+                                    <div class="info-item">
+                                        <span class="info-label">Порода:</span> ${patient.breed}
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Возраст:</span> ${patient.age} лет
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Владелец:</span> ${patient.ownerName}
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Телефон:</span> ${patient.ownerPhone}
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Email:</span> ${patient.ownerEmail}
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Дата регистрации:</span> ${patient.registrationDate}
+                                    </div>
+                                </div>
+                                ${patient.notes ? `<div class="info-item" style="margin-top: 10px;"><span class="info-label">Примечания:</span> ${patient.notes}</div>` : ''}
+                                <div class="button-group" style="margin-top: 10px;">
+                                    <button class="btn" onclick="editPatient(${patient.id})">Редактировать</button>
+                                    <button class="btn btn-danger" onclick="deletePatient(${patient.id})">Удалить</button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        
+        function deletePatient(id) {
+            if (confirm('Вы уверены, что хотите удалить этого пациента?')) {
+                fetch(`${API_BASE}/patients/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Пациент удален!');
+                        loadPatients();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+        
+        function searchPatients() {
+            const searchTerm = document.getElementById('patientSearchInput').value;
+            if (!searchTerm) {
+                loadPatients();
+                return;
+            }
+            
+            // Search by name, owner, or species
+            Promise.all([
+                fetch(`${API_BASE}/patients/search/name?name=${searchTerm}`).then(r => r.json()),
+                fetch(`${API_BASE}/patients/search/owner?ownerName=${searchTerm}`).then(r => r.json()),
+                fetch(`${API_BASE}/patients/search/species?species=${searchTerm}`).then(r => r.json())
+            ])
+            .then(([nameResults, ownerResults, speciesResults]) => {
+                const results = [...new Set([...nameResults, ...ownerResults, ...speciesResults])];
+                const patientsList = document.getElementById('patientsList');
+                if (results.length === 0) {
+                    patientsList.innerHTML = '<div class="empty-state"><p>Пациенты не найдены</p></div>';
+                } else {
+                    patientsList.innerHTML = results.map(patient => `
+                        <div class="patient-card">
+                            <h4>${patient.name} (${patient.species})</h4>
+                            <div class="patient-info">
+                                <div class="info-item">
+                                    <span class="info-label">Порода:</span> ${patient.breed}
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Возраст:</span> ${patient.age} лет
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Владелец:</span> ${patient.ownerName}
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Телефон:</span> ${patient.ownerPhone}
+                                </div>
+                            </div>
+                            <div class="button-group" style="margin-top: 10px;">
+                                <button class="btn" onclick="editPatient(${patient.id})">Редактировать</button>
+                                <button class="btn btn-danger" onclick="deletePatient(${patient.id})">Удалить</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function editPatient(id) {
+            alert('Функция редактирования: выберите поля для изменения и отправьте форму');
+        }
+        
+        function loadAppointmentPatients() {
+            fetch(`${API_BASE}/patients`)
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('appointmentPatient');
+                    select.innerHTML = '<option value="">Выберите пациента</option>' +
+                        data.map(p => `<option value="${p.id}" data-id="${p.id}">${p.name} (${p.species})</option>`).join('');
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        
+        // Appointments
+        function addAppointment(e) {
+            e.preventDefault();
+            
+            const patientId = document.getElementById('appointmentPatient').value;
+            const formData = {
+                patient: { id: parseInt(patientId) },
+                veterinarian: document.getElementById('appointmentVeterinarian').value,
+                appointmentDate: document.getElementById('appointmentDate').value,
+                appointmentTime: document.getElementById('appointmentTime').value,
+                status: 'SCHEDULED',
+                notes: document.getElementById('appointmentNotes').value
+            };
+            
+            fetch(`${API_BASE}/appointments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Прием успешно записан!');
+                    document.getElementById('appointmentForm').reset();
+                    loadAppointmentsPage();
+                } else {
+                    alert('Ошибка при записи на прием');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function loadAppointmentsPage() {
+            loadAppointmentPatients();
+            loadAppointments();
+        }
+        
+        function loadAppointments() {
+            fetch(`${API_BASE}/appointments`)
+                .then(response => response.json())
+                .then(data => {
+                    const appointmentsList = document.getElementById('appointmentsList');
+                    if (data.length === 0) {
+                        appointmentsList.innerHTML = '<div class="empty-state"><p>Нет приемов</p></div>';
+                    } else {
+                        appointmentsList.innerHTML = '<table><thead><tr><th>Пациент</th><th>Врач</th><th>Дата</th><th>Время</th><th>Статус</th><th>Действия</th></tr></thead><tbody>' +
+                            data.map(apt => `
+                                <tr>
+                                    <td>${apt.patient.name}</td>
+                                    <td>${apt.veterinarian}</td>
+                                    <td>${apt.appointmentDate}</td>
+                                    <td>${apt.appointmentTime}</td>
+                                    <td><span style="color: ${apt.status === 'SCHEDULED' ? '#ffc107' : apt.status === 'COMPLETED' ? '#28a745' : '#dc3545'}">${apt.status}</span></td>
+                                    <td>
+                                        ${apt.status === 'SCHEDULED' ? `
+                                            <button class="btn btn-success" onclick="completeAppointment(${apt.id})" style="padding: 8px 12px; font-size: 0.9em;">Завершить</button>
+                                            <button class="btn btn-danger" onclick="cancelAppointment(${apt.id})" style="padding: 8px 12px; font-size: 0.9em;">Отменить</button>
+                                        ` : ''}
+                                        <button class="btn btn-secondary" onclick="deleteAppointment(${apt.id})" style="padding: 8px 12px; font-size: 0.9em;">Удалить</button>
+                                    </td>
+                                </tr>
+                            `).join('') +
+                            '</tbody></table>';
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        
+        function completeAppointment(id) {
+            fetch(`${API_BASE}/appointments/${id}/complete`, {
+                method: 'PUT'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Прием завершен!');
+                    loadAppointments();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function cancelAppointment(id) {
+            if (confirm('Вы уверены, что хотите отменить прием?')) {
+                fetch(`${API_BASE}/appointments/${id}/cancel`, {
+                    method: 'PUT'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Прием отменен!');
+                        loadAppointments();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+        
+        function deleteAppointment(id) {
+            if (confirm('Вы уверены, что хотите удалить этот прием?')) {
+                fetch(`${API_BASE}/appointments/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Прием удален!');
+                        loadAppointments();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+        
+        function loadRecordPatients() {
+            fetch(`${API_BASE}/patients`)
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('recordPatient');
+                    select.innerHTML = '<option value="">Выберите пациента</option>' +
+                        data.map(p => `<option value="${p.id}">${p.name} (${p.species})</option>`).join('');
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        
+        // Medical Records
+        function addMedicalRecord(e) {
+            e.preventDefault();
+            
+            const patientId = document.getElementById('recordPatient').value;
+            const formData = {
+                patient: { id: parseInt(patientId) },
+                recordDate: document.getElementById('recordDate').value,
+                veterinarian: document.getElementById('recordVeterinarian').value,
+                diagnosis: document.getElementById('recordDiagnosis').value,
+                treatment: document.getElementById('recordTreatment').value,
+                prescription: document.getElementById('recordPrescription').value,
+                examNotes: document.getElementById('recordExamNotes').value,
+                recordType: document.getElementById('recordType').value
+            };
+            
+            fetch(`${API_BASE}/medical-records`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Запись успешно добавлена!');
+                    document.getElementById('medicalRecordForm').reset();
+                    loadMedicalRecordsPage();
+                } else {
+                    alert('Ошибка при добавлении записи');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function loadMedicalRecordsPage() {
+            loadRecordPatients();
+            loadMedicalRecords();
+        }
+        
+        function loadMedicalRecords() {
+            fetch(`${API_BASE}/medical-records`)
+                .then(response => response.json())
+                .then(data => {
+                    const recordsList = document.getElementById('medicalRecordsList');
+                    if (data.length === 0) {
+                        recordsList.innerHTML = '<div class="empty-state"><p>Нет медицинских записей</p></div>';
+                    } else {
+                        recordsList.innerHTML = data.map(record => `
+                            <div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                                <h4>${record.patient.name} - ${record.recordType}</h4>
+                                <div class="patient-info">
+                                    <div class="info-item">
+                                        <span class="info-label">Врач:</span> ${record.veterinarian}
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Дата:</span> ${record.recordDate}
+                                    </div>
+                                </div>
+                                ${record.diagnosis ? `<div class="info-item"><span class="info-label">Диагноз:</span> ${record.diagnosis}</div>` : ''}
+                                ${record.treatment ? `<div class="info-item"><span class="info-label">Лечение:</span> ${record.treatment}</div>` : ''}
+                                ${record.prescription ? `<div class="info-item"><span class="info-label">Рецепт:</span> ${record.prescription}</div>` : ''}
+                                ${record.examNotes ? `<div class="info-item"><span class="info-label">Примечания:</span> ${record.examNotes}</div>` : ''}
+                                <div class="button-group" style="margin-top: 10px;">
+                                    <button class="btn btn-danger" onclick="deleteMedicalRecord(${record.id})">Удалить</button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        
+        function deleteMedicalRecord(id) {
+            if (confirm('Вы уверены, что хотите удалить эту запись?')) {
+                fetch(`${API_BASE}/medical-records/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Запись удалена!');
+                        loadMedicalRecords();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+        
+        // Dashboard
+        function loadDashboardStats() {
+            Promise.all([
+                fetch(`${API_BASE}/patients`).then(r => r.json()),
+                fetch(`${API_BASE}/appointments`).then(r => r.json()),
+                fetch(`${API_BASE}/medical-records`).then(r => r.json())
+            ])
+            .then(([patients, appointments, records]) => {
+                document.getElementById('patient-count').textContent = patients.length;
+                document.getElementById('appointment-count').textContent = appointments.length;
+                document.getElementById('record-count').textContent = records.length;
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppointmentPatients();
+            loadRecordPatients();
+            loadDashboardStats();
+        });
+    </script>
+</body>
+</html>
